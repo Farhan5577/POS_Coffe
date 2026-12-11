@@ -1,0 +1,14 @@
+@model CategoryFormDto
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="NameCategory" class="form-label small fw-semibold"></label>
+    <input asp-for="NameCategory" class="form-control" placeholder="Contoh: Signature Coffee" />
+    <span asp-validation-for="NameCategory" class="text-danger small"></span>
+</div>
+
+<div class="form-check mb-4">
+    <input asp-for="IsActive" class="form-check-input" />
+    <label asp-for="IsActive" class="form-check-label small"></label>
+</div>

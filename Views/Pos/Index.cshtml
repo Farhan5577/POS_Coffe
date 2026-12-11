@@ -1,0 +1,287 @@
+@model PosIndexDto
+@{
+    ViewData["Title"] = "Kasir (POS)";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="font-serif-brand h3 fw-bold mb-0">Kasir Coffee Shop</h1>
+        <p class="text-muted small mb-0">Pilih menu di sebelah kiri untuk menambahkan ke pesanan.</p>
+    </div>
+    <form asp-action="Index" method="get" class="d-flex gap-2">
+        @if (Model.ActiveCategoryId.HasValue)
+        {
+            <input type="hidden" name="categoryId" value="@Model.ActiveCategoryId" />
+        }
+        <input type="text" name="q" value="@Model.SearchQuery" class="form-control form-control-sm" placeholder="Cari kopi atau pastry..." style="min-width: 220px;" />
+        <button type="submit" class="btn btn-sm btn-outline-stone">Cari</button>
+        @if (!string.IsNullOrWhiteSpace(Model.SearchQuery) || Model.ActiveCategoryId.HasValue)
+        {
+            <a asp-action="Index" class="btn btn-sm btn-outline-stone">Reset</a>
+        }
+    </form>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a asp-action="Index" asp-route-q="@Model.SearchQuery" class="filter-pill @(!Model.ActiveCategoryId.HasValue ? "active" : "")">
+        Semua Menu
+    </a>
+    @foreach (var cat in Model.Categories)
+    {
+        <a asp-action="Index"
+           asp-route-categoryId="@cat.Id"
+           asp-route-q="@Model.SearchQuery"
+           class="filter-pill @(Model.ActiveCategoryId == cat.Id ? "active" : "")">
+            @cat.NameCategory
+        </a>
+    }
+</div>
+
+<div class="row g-4 align-items-start">
+    <!-- Menu Grid -->
+    <div class="col-lg-8">
+        @if (Model.Products.Count == 0)
+        {
+            <div class="coffee-card p-5 text-center">
+                <p class="text-muted mb-3">Tidak ada menu yang cocok dengan filter saat ini.</p>
+                <a asp-action="Index" class="btn btn-sm btn-espresso">Tampilkan Semua Menu</a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="col-6 col-md-4">
+                        <div class="coffee-card coffee-card-hover p-3 h-100 d-flex flex-column pos-product-card"
+                             role="button"
+                             data-id="@product.Id"
+                             data-name="@product.NameProduct"
+                             data-price="@product.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                            <div class="product-thumb mb-2">
+                                @if (!string.IsNullOrWhiteSpace(product.Photo))
+                                {
+                                    <img src="@product.Photo" alt="@product.NameProduct" />
+                                }
+                                else
+                                {
+                                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                                        <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                                        <line x1="6" x2="6" y1="2" y2="4" />
+                                        <line x1="10" x2="10" y1="2" y2="4" />
+                                        <line x1="14" x2="14" y1="2" y2="4" />
+                                    </svg>
+                                }
+                            </div>
+                            <span class="small text-muted">@product.Category?.NameCategory</span>
+                            <h2 class="h6 fw-bold mb-1">@product.NameProduct</h2>
+                            <p class="small text-muted flex-grow-1 mb-2" style="font-size: 0.8rem;">@(product.Description ?? "-")</p>
+                            <div class="d-flex justify-content-between align-items-center pt-1">
+                                <span class="fw-bold tabular-nums" style="color: var(--accent-caramel);">Rp @product.Price.ToString("N0")</span>
+                                <span class="btn btn-sm btn-outline-stone px-2 py-1">+ Tambah</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Cart Panel -->
+    <div class="col-lg-4">
+        <div class="coffee-card p-4 pos-cart-panel">
+            @Html.AntiForgeryToken()
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="font-serif-brand h5 fw-bold mb-0">Pesanan Aktif</h2>
+                <button type="button" id="clearCartBtn" class="btn btn-link btn-sm text-muted text-decoration-none p-0">Kosongkan</button>
+            </div>
+
+            <div id="cartEmpty" class="text-center py-4 text-muted small border rounded-3 mb-3" style="border-style: dashed !important; background-color: var(--bg-cream);">
+                Belum ada item dipilih.<br />Klik kartu menu untuk menambahkan.
+            </div>
+
+            <div id="cartItems" class="d-flex flex-column gap-2 mb-3"></div>
+
+            <div class="border-top pt-3 mb-3">
+                <div class="d-flex justify-content-between small text-muted mb-1">
+                    <span>Total Item</span>
+                    <span id="cartTotalQty" class="tabular-nums">0</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">Total Bayar</span>
+                    <span id="cartTotalAmount" class="fs-4 fw-bold tabular-nums" style="color: var(--ink-espresso);">Rp 0</span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="customerNameInput" class="form-label small fw-semibold mb-1">Nama Pemesan <span class="text-danger">*</span></label>
+                <input type="text" id="customerNameInput" maxlength="50" class="form-control form-control-sm" placeholder="Contoh: Budi / Meja 3" />
+            </div>
+
+            <div class="mb-3">
+                <label for="orderStatusSelect" class="form-label small fw-semibold mb-1">Status Pembayaran</label>
+                <select id="orderStatusSelect" class="form-select form-select-sm">
+                    <option value="Paid" selected>Bayar Sekarang (Paid)</option>
+                    <option value="Pending">Simpan Tagihan (Pending)</option>
+                </select>
+            </div>
+
+            <div id="checkoutError" class="alert alert-danger small py-2 d-none" role="alert"></div>
+
+            <button type="button" id="checkoutBtn" class="btn btn-espresso w-100 py-2" disabled>
+                Proses Pesanan
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const cart = new Map();
+            const cartItemsEl = document.getElementById('cartItems');
+            const cartEmptyEl = document.getElementById('cartEmpty');
+            const cartTotalQtyEl = document.getElementById('cartTotalQty');
+            const cartTotalAmountEl = document.getElementById('cartTotalAmount');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            const clearCartBtn = document.getElementById('clearCartBtn');
+            const customerNameInput = document.getElementById('customerNameInput');
+            const orderStatusSelect = document.getElementById('orderStatusSelect');
+            const checkoutErrorEl = document.getElementById('checkoutError');
+
+            const formatRupiah = (amount) => 'Rp ' + Number(amount).toLocaleString('id-ID');
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            function renderCart() {
+                cartItemsEl.innerHTML = '';
+                let totalQty = 0;
+                let totalAmount = 0;
+
+                if (cart.size === 0) {
+                    cartEmptyEl.classList.remove('d-none');
+                    checkoutBtn.disabled = true;
+                } else {
+                    cartEmptyEl.classList.add('d-none');
+                    checkoutBtn.disabled = false;
+
+                    cart.forEach((item, id) => {
+                        totalQty += item.qty;
+                        totalAmount += item.price * item.qty;
+
+                        const row = document.createElement('div');
+                        row.className = 'd-flex justify-content-between align-items-center p-2 rounded-3';
+                        row.style.backgroundColor = 'var(--bg-cream)';
+                        row.innerHTML = `
+                            <div class="me-2" style="min-width: 0;">
+                                <div class="fw-semibold small text-truncate">${escapeHtml(item.name)}</div>
+                                <div class="text-muted tabular-nums" style="font-size: 0.78rem;">${formatRupiah(item.price)}</div>
+                            </div>
+                            <div class="d-flex align-items-center gap-1">
+                                <button type="button" class="btn btn-sm btn-outline-stone qty-btn" data-action="dec" data-id="${id}">-</button>
+                                <span class="px-2 small fw-bold tabular-nums">${item.qty}</span>
+                                <button type="button" class="btn btn-sm btn-outline-stone qty-btn" data-action="inc" data-id="${id}">+</button>
+                            </div>
+                        `;
+                        cartItemsEl.appendChild(row);
+                    });
+                }
+
+                cartTotalQtyEl.textContent = totalQty;
+                cartTotalAmountEl.textContent = formatRupiah(totalAmount);
+            }
+
+            document.querySelectorAll('.pos-product-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const id = card.dataset.id;
+                    const name = card.dataset.name;
+                    const price = parseFloat(card.dataset.price);
+                    const existing = cart.get(id);
+                    if (existing) {
+                        existing.qty += 1;
+                    } else {
+                        cart.set(id, { name, price, qty: 1 });
+                    }
+                    checkoutErrorEl.classList.add('d-none');
+                    renderCart();
+                });
+            });
+
+            cartItemsEl.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                const id = btn.dataset.id;
+                const item = cart.get(id);
+                if (!item) return;
+
+                if (btn.dataset.action === 'inc') {
+                    item.qty += 1;
+                } else if (btn.dataset.action === 'dec') {
+                    item.qty -= 1;
+                    if (item.qty <= 0) cart.delete(id);
+                }
+                renderCart();
+            });
+
+            clearCartBtn.addEventListener('click', () => {
+                cart.clear();
+                checkoutErrorEl.classList.add('d-none');
+                renderCart();
+            });
+
+            checkoutBtn.addEventListener('click', async () => {
+                if (cart.size === 0) return;
+
+                const customerName = customerNameInput.value.trim();
+                if (!customerName) {
+                    checkoutErrorEl.textContent = 'Nama pemesan wajib diisi sebelum memproses pesanan.';
+                    checkoutErrorEl.classList.remove('d-none');
+                    customerNameInput.focus();
+                    return;
+                }
+
+                checkoutBtn.disabled = true;
+                checkoutBtn.textContent = 'Memproses...';
+                checkoutErrorEl.classList.add('d-none');
+
+                const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                const payload = {
+                    customerName,
+                    status: orderStatusSelect.value,
+                    items: Array.from(cart.entries()).map(([productId, item]) => ({
+                        productId,
+                        quantity: item.qty
+                    }))
+                };
+
+                try {
+                    const response = await fetch('@Url.Action("Checkout", "Pos")', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': tokenInput ? tokenInput.value : ''
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const data = await response.json();
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.message || 'Gagal memproses transaksi.');
+                    }
+
+                    window.location.href = data.redirectUrl;
+                } catch (err) {
+                    checkoutErrorEl.textContent = err.message || 'Terjadi kesalahan saat checkout.';
+                    checkoutErrorEl.classList.remove('d-none');
+                    checkoutBtn.disabled = false;
+                    checkoutBtn.textContent = 'Proses Pesanan';
+                }
+            });
+        })();
+    </script>
+}

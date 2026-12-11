@@ -1,0 +1,128 @@
+@model OrderIndexDto
+@{
+    ViewData["Title"] = "Riwayat Transaksi";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="font-serif-brand h3 fw-bold mb-1">Riwayat Transaksi</h1>
+        <p class="text-muted small mb-0">Ringkasan penjualan hari ini dan cek daftar pesanan pelanggan.</p>
+    </div>
+    <div class="d-flex gap-2">
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-stone">Laba Rugi &amp; Grafik</a>
+        }
+        <a asp-controller="Pos" asp-action="Index" class="btn btn-espresso">+ Transaksi Baru</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="coffee-card p-3">
+            <div class="small text-muted mb-1">Omzet Lunas Hari Ini</div>
+            <div class="fs-4 fw-bold tabular-nums" style="color: var(--sage);">Rp @Model.TodayRevenue.ToString("N0")</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="coffee-card p-3">
+            <div class="small text-muted mb-1">Order Lunas Hari Ini</div>
+            <div class="fs-4 fw-bold tabular-nums">@Model.TodayOrderCount</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="coffee-card p-3">
+            <div class="small text-muted mb-1">Tagihan Pending</div>
+            <div class="fs-4 fw-bold tabular-nums" style="color: var(--amber-ink);">@Model.PendingOrderCount</div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Index" asp-route-q="@Model.SearchQuery" class="filter-pill @(string.IsNullOrEmpty(Model.StatusFilter) ? "active" : "")">Semua</a>
+        <a asp-action="Index" asp-route-status="Paid" asp-route-q="@Model.SearchQuery" class="filter-pill @(Model.StatusFilter == "Paid" ? "active" : "")">Paid</a>
+        <a asp-action="Index" asp-route-status="Pending" asp-route-q="@Model.SearchQuery" class="filter-pill @(Model.StatusFilter == "Pending" ? "active" : "")">Pending</a>
+        <a asp-action="Index" asp-route-status="Cancel" asp-route-q="@Model.SearchQuery" class="filter-pill @(Model.StatusFilter == "Cancel" ? "active" : "")">Cancel</a>
+    </div>
+
+    <form asp-action="Index" method="get" class="d-flex gap-2">
+        @if (!string.IsNullOrEmpty(Model.StatusFilter))
+        {
+            <input type="hidden" name="status" value="@Model.StatusFilter" />
+        }
+        <input type="text" name="q" value="@Model.SearchQuery" class="form-control form-control-sm" placeholder="Cari nama pemesan / kasir..." style="min-width: 210px;" />
+        <button type="submit" class="btn btn-sm btn-outline-stone">Cek</button>
+        @if (!string.IsNullOrWhiteSpace(Model.SearchQuery))
+        {
+            <a asp-action="Index" asp-route-status="@Model.StatusFilter" class="btn btn-sm btn-outline-stone">Reset</a>
+        }
+    </form>
+</div>
+
+<div class="coffee-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead style="background-color: var(--bg-cream);">
+                <tr>
+                    <th class="ps-4 py-3 small text-muted fw-semibold">Order ID</th>
+                    <th class="py-3 small text-muted fw-semibold">Pemesan</th>
+                    <th class="py-3 small text-muted fw-semibold">Waktu</th>
+                    <th class="py-3 small text-muted fw-semibold">Kasir</th>
+                    <th class="py-3 small text-muted fw-semibold">Item</th>
+                    <th class="py-3 small text-muted fw-semibold">Total</th>
+                    <th class="py-3 small text-muted fw-semibold">Status</th>
+                    <th class="pe-4 py-3 text-end small text-muted fw-semibold">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Orders.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">Belum ada transaksi tercatat.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var order in Model.Orders)
+                    {
+                        var badgeClass = order.Status switch
+                        {
+                            "Paid" => "badge-paid",
+                            "Pending" => "badge-pending",
+                            _ => "badge-cancel"
+                        };
+
+                        <tr>
+                            <td class="ps-4 fw-semibold tabular-nums">#@order.Id.ToString()[..8].ToUpper()</td>
+                            <td class="fw-semibold">@(string.IsNullOrWhiteSpace(order.CustomerName) ? "-" : order.CustomerName)</td>
+                            <td class="small text-muted tabular-nums">@order.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</td>
+                            <td class="small text-muted">@(order.User?.Fullname ?? "-")</td>
+                            <td class="small text-muted tabular-nums">@order.OrderItems.Sum(i => i.Quantity) item</td>
+                            <td class="fw-semibold tabular-nums">Rp @order.TotalAmount.ToString("N0")</td>
+                            <td>
+                                <span class="badge rounded-pill @badgeClass px-3 py-1">@order.Status</span>
+                            </td>
+                            <td class="pe-4 text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-action="Receipt" asp-route-id="@order.Id" class="btn btn-sm btn-outline-stone">Struk</a>
+                                    @if (order.Status == "Pending")
+                                    {
+                                        <form asp-action="UpdateStatus" asp-route-id="@order.Id" method="post" class="m-0">
+                                            <input type="hidden" name="status" value="Paid" />
+                                            <button type="submit" class="btn btn-sm btn-caramel">Lunaskan</button>
+                                        </form>
+                                        <form asp-action="UpdateStatus" asp-route-id="@order.Id" method="post" class="m-0">
+                                            <input type="hidden" name="status" value="Cancel" />
+                                            <button type="submit" class="btn btn-sm btn-outline-stone">Batalkan</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

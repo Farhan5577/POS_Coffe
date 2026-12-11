@@ -1,0 +1,261 @@
+:root {
+  --bg-cream: #f7f4ef;
+  --surface: #ffffff;
+  --surface-soft: #f1ece4;
+  --ink-espresso: #241a15;
+  --ink-muted: #6f6259;
+  --accent-caramel: #a66a38;
+  --accent-caramel-dark: #8c562a;
+  --border-stone: #e6dfd5;
+  --sage: #2f6b4f;
+  --sage-soft: #e8f3ed;
+  --amber-soft: #fdf3e3;
+  --amber-ink: #8f5b12;
+  --danger-soft: #fbeaea;
+  --danger-ink: #9b2c2c;
+}
+
+html {
+  font-size: 15px;
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--bg-cream);
+  color: var(--ink-espresso);
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  margin-bottom: 72px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-serif-brand {
+  font-family: "Fraunces", Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Navbar */
+.coffee-navbar {
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-stone);
+}
+
+.coffee-navbar .navbar-brand {
+  color: var(--ink-espresso);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.coffee-navbar .nav-link {
+  color: var(--ink-muted);
+  font-weight: 500;
+  border-radius: 999px;
+  padding: 0.42rem 0.9rem !important;
+  transition: all 0.15s ease;
+}
+
+.coffee-navbar .nav-link:hover {
+  color: var(--ink-espresso);
+  background-color: var(--surface-soft);
+}
+
+.coffee-navbar .nav-link.active {
+  color: #ffffff !important;
+  background-color: var(--ink-espresso);
+}
+
+/* Surfaces & Cards */
+.coffee-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border-stone);
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(36, 26, 21, 0.03);
+}
+
+.coffee-card-hover {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.coffee-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-caramel);
+  box-shadow: 0 8px 24px rgba(36, 26, 21, 0.07);
+}
+
+/* Buttons */
+.btn-espresso {
+  background-color: var(--ink-espresso);
+  border-color: var(--ink-espresso);
+  color: #ffffff;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.btn-espresso:hover {
+  background-color: #382921;
+  border-color: #382921;
+  color: #ffffff;
+}
+
+.btn-caramel {
+  background-color: var(--accent-caramel);
+  border-color: var(--accent-caramel);
+  color: #ffffff;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.btn-caramel:hover {
+  background-color: var(--accent-caramel-dark);
+  border-color: var(--accent-caramel-dark);
+  color: #ffffff;
+}
+
+.btn-outline-stone {
+  background-color: var(--surface);
+  border: 1px solid var(--border-stone);
+  color: var(--ink-espresso);
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.btn-outline-stone:hover {
+  background-color: var(--surface-soft);
+  color: var(--ink-espresso);
+}
+
+/* Pills & Badges */
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-stone);
+  background-color: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.filter-pill:hover {
+  background-color: var(--surface-soft);
+  color: var(--ink-espresso);
+}
+
+.filter-pill.active {
+  background-color: var(--ink-espresso);
+  border-color: var(--ink-espresso);
+  color: #ffffff;
+}
+
+.badge-paid {
+  background-color: var(--sage-soft);
+  color: var(--sage);
+  font-weight: 600;
+}
+
+.badge-pending {
+  background-color: var(--amber-soft);
+  color: var(--amber-ink);
+  font-weight: 600;
+}
+
+.badge-cancel {
+  background-color: var(--danger-soft);
+  color: var(--danger-ink);
+  font-weight: 600;
+}
+
+/* Product Visuals */
+.product-thumb {
+  width: 100%;
+  height: 120px;
+  border-radius: 12px;
+  background-color: var(--surface-soft);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-caramel);
+}
+
+.product-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* POS Cart Panel */
+.pos-cart-panel {
+  position: sticky;
+  top: 84px;
+}
+
+.qty-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+/* Receipt */
+.receipt-paper {
+  max-width: 420px;
+  margin: 0 auto;
+  background-color: #ffffff;
+  border: 1px solid var(--border-stone);
+  border-radius: 16px;
+  padding: 2rem 1.75rem;
+}
+
+.receipt-divider {
+  border-top: 1px dashed #cfc5b8;
+  margin: 1rem 0;
+}
+
+/* Footer */
+.coffee-footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 56px;
+  line-height: 56px;
+  border-top: 1px solid var(--border-stone);
+  background-color: rgba(255, 255, 255, 0.7);
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--accent-caramel);
+  box-shadow: 0 0 0 0.2rem rgba(166, 106, 56, 0.16);
+}
+
+@media print {
+  .no-print,
+  .coffee-navbar,
+  .coffee-footer {
+    display: none !important;
+  }
+
+  body {
+    background-color: #ffffff;
+    margin-bottom: 0;
+  }
+
+  .receipt-paper {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+}

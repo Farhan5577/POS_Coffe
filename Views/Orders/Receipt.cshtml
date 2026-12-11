@@ -1,0 +1,79 @@
+@model OrderModel
+@{
+    ViewData["Title"] = $"Struk #{Model.Id.ToString()[..8].ToUpper()}";
+    var badgeClass = Model.Status switch
+    {
+        "Paid" => "badge-paid",
+        "Pending" => "badge-pending",
+        _ => "badge-cancel"
+    };
+}
+
+<div class="mb-3 d-flex justify-content-between align-items-center mx-auto no-print" style="max-width: 420px;">
+    <a asp-action="Index" class="btn btn-sm btn-outline-stone">&larr; Riwayat</a>
+    <div class="d-flex gap-2">
+        <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-stone">Cetak Struk</button>
+        <a asp-controller="Pos" asp-action="Index" class="btn btn-sm btn-espresso">Order Baru</a>
+    </div>
+</div>
+
+<div class="receipt-paper shadow-sm">
+    <div class="text-center mb-3">
+        <h1 class="font-serif-brand h4 fw-bold mb-1">POSCoffe</h1>
+        <div class="small text-muted">Specialty Coffee &amp; Pastry</div>
+        <div class="small text-muted">Jl. Kopi Minimalis No. 10</div>
+    </div>
+
+    <div class="receipt-divider"></div>
+
+    <div class="d-flex justify-content-between small mb-1">
+        <span class="text-muted">No. Order</span>
+        <span class="fw-semibold tabular-nums">#@Model.Id.ToString()[..8].ToUpper()</span>
+    </div>
+    <div class="d-flex justify-content-between small mb-1">
+        <span class="text-muted">Pemesan</span>
+        <span class="fw-semibold">@(string.IsNullOrWhiteSpace(Model.CustomerName) ? "-" : Model.CustomerName)</span>
+    </div>
+    <div class="d-flex justify-content-between small mb-1">
+        <span class="text-muted">Tanggal</span>
+        <span class="tabular-nums">@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</span>
+    </div>
+    <div class="d-flex justify-content-between small mb-1">
+        <span class="text-muted">Kasir</span>
+        <span>@(Model.User?.Fullname ?? "-")</span>
+    </div>
+    <div class="d-flex justify-content-between small align-items-center">
+        <span class="text-muted">Status</span>
+        <span class="badge rounded-pill @badgeClass px-2 py-1">@Model.Status</span>
+    </div>
+
+    <div class="receipt-divider"></div>
+
+    <div class="d-flex flex-column gap-2">
+        @foreach (var item in Model.OrderItems)
+        {
+            var subtotal = item.PriceAtPurchase * item.Quantity;
+            <div class="d-flex justify-content-between align-items-start small">
+                <div>
+                    <div class="fw-semibold">@item.Name</div>
+                    <div class="text-muted tabular-nums">@item.Quantity x Rp @item.PriceAtPurchase.ToString("N0")</div>
+                </div>
+                <div class="fw-semibold tabular-nums">Rp @subtotal.ToString("N0")</div>
+            </div>
+        }
+    </div>
+
+    <div class="receipt-divider"></div>
+
+    <div class="d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Total</span>
+        <span class="fs-5 fw-bold tabular-nums">Rp @Model.TotalAmount.ToString("N0")</span>
+    </div>
+
+    <div class="receipt-divider"></div>
+
+    <div class="text-center small text-muted">
+        Terima kasih telah berkunjung.<br />
+        Nikmati kopi Anda hari ini.
+    </div>
+</div>

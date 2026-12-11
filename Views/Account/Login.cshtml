@@ -1,0 +1,62 @@
+@model LoginDto
+@{
+    ViewData["Title"] = "Masuk Kasir";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="coffee-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <h1 class="font-serif-brand h3 fw-bold mb-1">Selamat Datang Kembali</h1>
+                <p class="text-muted small mb-0">Masuk untuk membuka kasir dan mengelola menu POSCoffe.</p>
+            </div>
+
+            <form asp-action="Login" method="post">
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label small fw-semibold"></label>
+                    <input asp-for="Email" class="form-control" placeholder="kasir@poscoffe.local" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label small fw-semibold"></label>
+                    <input asp-for="Password" class="form-control" placeholder="******" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label small text-muted">Ingat sesi saya</label>
+                </div>
+
+                <button type="submit" class="btn btn-espresso w-100 py-2 mb-3">Masuk</button>
+            </form>
+
+            <div class="border-top pt-3 mt-2">
+                <div class="small text-muted text-center mb-2">Atau langsung uji aplikasi (Portfolio Demo):</div>
+                <div class="d-grid gap-2 d-sm-flex">
+                    <form asp-action="DemoLogin" method="post" class="flex-fill">
+                        <input type="hidden" name="role" value="Cashier" />
+                        <button type="submit" class="btn btn-caramel w-100 btn-sm py-2">Demo Kasir</button>
+                    </form>
+                    <form asp-action="DemoLogin" method="post" class="flex-fill">
+                        <input type="hidden" name="role" value="Admin" />
+                        <button type="submit" class="btn btn-outline-stone w-100 btn-sm py-2">Demo Admin</button>
+                    </form>
+                </div>
+            </div>
+
+            <p class="text-center small text-muted mt-4 mb-0">
+                Belum punya akun? <a asp-action="Register" class="fw-semibold text-decoration-none" style="color: var(--accent-caramel);">Daftar di sini</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

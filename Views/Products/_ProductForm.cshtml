@@ -1,0 +1,54 @@
+@model ProductFormDto
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="IdCategory" class="form-label small fw-semibold"></label>
+    <select asp-for="IdCategory" asp-items="Model.Categories" class="form-select">
+        <option value="">-- Pilih Kategori --</option>
+    </select>
+    <span asp-validation-for="IdCategory" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="NameProduct" class="form-label small fw-semibold"></label>
+    <input asp-for="NameProduct" class="form-control" maxlength="20" placeholder="Maks. 20 karakter" />
+    <span asp-validation-for="NameProduct" class="text-danger small"></span>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-sm-6">
+        <label asp-for="Price" class="form-label small fw-semibold"></label>
+        <input asp-for="Price" type="number" class="form-control tabular-nums" placeholder="25000" />
+        <span asp-validation-for="Price" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="CostPrice" class="form-label small fw-semibold"></label>
+        <input asp-for="CostPrice" type="number" class="form-control tabular-nums" placeholder="10000" />
+        <span asp-validation-for="CostPrice" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label small fw-semibold"></label>
+    <input asp-for="Description" class="form-control" maxlength="50" placeholder="Deskripsi singkat (maks. 50 karakter)" />
+    <span asp-validation-for="Description" class="text-danger small"></span>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-sm-6">
+        <label asp-for="ImageFile" class="form-label small fw-semibold"></label>
+        <input asp-for="ImageFile" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+        <span asp-validation-for="ImageFile" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Photo" class="form-label small fw-semibold"></label>
+        <input asp-for="Photo" class="form-control" placeholder="/uploads/... atau https://..." />
+        <span asp-validation-for="Photo" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="form-check mb-4">
+    <input asp-for="IsActive" class="form-check-input" />
+    <label asp-for="IsActive" class="form-check-label small"></label>
+</div>

@@ -1,0 +1,107 @@
+@model List<ProductModel>
+@{
+    ViewData["Title"] = "Daftar Menu";
+    var categories = ViewBag.Categories as List<CategoryModel> ?? new List<CategoryModel>();
+    var activeCategoryId = ViewBag.ActiveCategoryId as Guid?;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="font-serif-brand h3 fw-bold mb-1">Kelola Menu</h1>
+        <p class="text-muted small mb-0">Tambah, ubah harga jual, HPP modal, dan ketersediaan menu.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-espresso">+ Tambah Menu</a>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a asp-action="Index" class="filter-pill @(!activeCategoryId.HasValue ? "active" : "")">Semua</a>
+    @foreach (var cat in categories)
+    {
+        <a asp-action="Index" asp-route-categoryId="@cat.Id" class="filter-pill @(activeCategoryId == cat.Id ? "active" : "")">
+            @cat.NameCategory
+        </a>
+    }
+</div>
+
+<div class="coffee-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead style="background-color: var(--bg-cream);">
+                <tr>
+                    <th class="ps-4 py-3 small text-muted fw-semibold">Menu</th>
+                    <th class="py-3 small text-muted fw-semibold">Kategori</th>
+                    <th class="py-3 text-end small text-muted fw-semibold">Harga Jual</th>
+                    <th class="py-3 text-end small text-muted fw-semibold">Modal (HPP)</th>
+                    <th class="py-3 text-end small text-muted fw-semibold">Laba/Item</th>
+                    <th class="py-3 small text-muted fw-semibold">Status</th>
+                    <th class="pe-4 py-3 text-end small text-muted fw-semibold">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">Belum ada produk pada kategori ini.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        var profitPerItem = item.Price - item.CostPrice;
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden"
+                                         style="width:44px;height:44px;background:var(--surface-soft);color:var(--accent-caramel);">
+                                        @if (!string.IsNullOrWhiteSpace(item.Photo))
+                                        {
+                                            <img src="@item.Photo" alt="@item.NameProduct" style="width:100%;height:100%;object-fit:cover;" />
+                                        }
+                                        else
+                                        {
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                                <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                                                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                                            </svg>
+                                        }
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">@item.NameProduct</div>
+                                        <div class="small text-muted">@(item.Description ?? "-")</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-muted small">@item.Category?.NameCategory</td>
+                            <td class="text-end fw-semibold tabular-nums">Rp @item.Price.ToString("N0")</td>
+                            <td class="text-end text-muted tabular-nums">Rp @item.CostPrice.ToString("N0")</td>
+                            <td class="text-end fw-semibold tabular-nums" style="color: @(profitPerItem >= 0 ? "var(--sage)" : "var(--danger-ink)");">
+                                Rp @profitPerItem.ToString("N0")
+                            </td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge rounded-pill badge-paid px-3 py-1">Tersedia</span>
+                                }
+                                else
+                                {
+                                    <span class="badge rounded-pill badge-cancel px-3 py-1">Habis</span>
+                                }
+                            </td>
+                            <td class="pe-4 text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-stone">Edit</a>
+                                    <form asp-action="ToggleStatus" asp-route-id="@item.Id" method="post" class="m-0">
+                                        <button type="submit" class="btn btn-sm btn-outline-stone">
+                                            @(item.IsActive ? "Set Habis" : "Aktifkan")
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

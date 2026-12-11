@@ -1,0 +1,122 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var isAuthenticated = User.Identity?.IsAuthenticated ?? false;
+    var isAdmin = User.IsInRole("Admin");
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - POSCoffe</title>
+    <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/POSCoffe.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="sticky-top no-print">
+        <nav class="navbar navbar-expand-lg coffee-navbar py-2">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Pos" asp-action="Index">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width:32px;height:32px;background:#241a15;color:#f7f4ef;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                            <line x1="6" x2="6" y1="2" y2="4" />
+                            <line x1="10" x2="10" y1="2" y2="4" />
+                            <line x1="14" x2="14" y1="2" y2="4" />
+                        </svg>
+                    </span>
+                    <span class="font-serif-brand fs-5">POSCoffe</span>
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    @if (isAuthenticated)
+                    {
+                        <ul class="navbar-nav me-auto gap-1 mt-2 mt-lg-0 ms-lg-3">
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Pos" ? "active" : "")" asp-controller="Pos" asp-action="Index">Kasir (POS)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Orders" ? "active" : "")" asp-controller="Orders" asp-action="Index">Transaksi</a>
+                            </li>
+                            @if (isAdmin)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Admin" ? "active" : "")" asp-controller="Admin" asp-action="Index">Dashboard Admin</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Products" ? "active" : "")" asp-controller="Products" asp-action="Index">Menu</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Categories" ? "active" : "")" asp-controller="Categories" asp-action="Index">Kategori</a>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <div class="me-auto"></div>
+                    }
+
+                    <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+                        @if (isAuthenticated)
+                        {
+                            <span class="badge rounded-pill px-2 py-1 d-none d-md-inline" style="background-color: var(--surface-soft); color: var(--accent-caramel); font-weight: 600;">
+                                @(isAdmin ? "Admin" : "Cashier")
+                            </span>
+                            <span class="small text-muted d-none d-md-inline"><strong class="text-dark">@User.Identity?.Name</strong></span>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                <button type="submit" class="btn btn-sm btn-outline-stone">Keluar</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-sm btn-outline-stone" asp-controller="Account" asp-action="Login">Masuk</a>
+                            <a class="btn btn-sm btn-espresso" asp-controller="Account" asp-action="Register">Daftar</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container py-4">
+        @if (TempData["Success"] is string successMsg)
+        {
+            <div class="alert alert-success border-0 rounded-3 shadow-sm alert-dismissible fade show no-print" role="alert">
+                @successMsg
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["Error"] is string errorMsg)
+        {
+            <div class="alert alert-danger border-0 rounded-3 shadow-sm alert-dismissible fade show no-print" role="alert">
+                @errorMsg
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="coffee-footer no-print">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span>&copy; 2026 POSCoffe </span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

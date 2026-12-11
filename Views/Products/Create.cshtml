@@ -1,0 +1,25 @@
+@model ProductFormDto
+@{
+    ViewData["Title"] = "Tambah Menu";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="coffee-card p-4">
+            <h1 class="font-serif-brand h4 fw-bold mb-1">Tambah Menu Baru</h1>
+            <p class="text-muted small mb-4">Tambahkan minuman atau makanan ke katalog POS.</p>
+
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
+                <partial name="_ProductForm" model="Model" />
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-espresso px-4">Simpan Menu</button>
+                    <a asp-action="Index" class="btn btn-outline-stone px-4">Batal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

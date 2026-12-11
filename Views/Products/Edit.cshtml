@@ -1,0 +1,26 @@
+@model ProductFormDto
+@{
+    ViewData["Title"] = "Edit Menu";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="coffee-card p-4">
+            <h1 class="font-serif-brand h4 fw-bold mb-1">Edit Menu</h1>
+            <p class="text-muted small mb-4">Perbarui informasi menu atau ganti foto produk.</p>
+
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="Id" />
+                <partial name="_ProductForm" model="Model" />
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-espresso px-4">Simpan Perubahan</button>
+                    <a asp-action="Index" class="btn btn-outline-stone px-4">Batal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
